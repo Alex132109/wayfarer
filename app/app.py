@@ -56,7 +56,33 @@ CSS = """
 
 html, body, .stApp, [data-testid="stSidebar"] { font-family: 'Poppins', sans-serif; }
 .block-container { padding-top: 1.2rem; max-width: 1180px; }
-#MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; }
+/* hide Streamlit chrome, but keep the header alive so the
+   "expand sidebar" arrow can still be shown after collapsing */
+#MainMenu, footer,
+[data-testid="stDecoration"],
+[data-testid="stToolbar"],
+[data-testid="stStatusWidget"],
+[data-testid="stHeaderLogoContainer"] { visibility: hidden; }
+header[data-testid="stHeader"] { background: transparent; }
+
+/* always-visible arrow to reopen a collapsed sidebar */
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapsedControl"] {
+  visibility: visible !important;
+  position: fixed !important; top: 14px; left: 14px; z-index: 1000000;
+  width: 42px; height: 42px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #FF5A5F, #FF8A65);
+  color: #fff !important; border: none; border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(255,90,95,.35);
+  transition: transform .15s ease, filter .15s ease;
+}
+[data-testid="stExpandSidebarButton"]:hover,
+[data-testid="stSidebarCollapsedControl"]:hover {
+  filter: brightness(1.06); transform: translateY(-1px);
+}
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="stSidebarCollapsedControl"] svg { color: #fff; fill: #fff; }
 
 /* hero banner */
 .hero {
@@ -128,6 +154,128 @@ h2 { font-weight: 700; color: #0F172A; }
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
+
+# ---------------------------------------------------------------- #
+#  Black background (dark mode) — injected only when toggled on    #
+# ---------------------------------------------------------------- #
+DARK_CSS = """
+<style>
+html, body, .stApp { background-color: #0B0F14 !important; }
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] { color: #E6EAF0 !important; }
+[data-testid="stHeader"] { background: transparent !important; }
+[data-testid="stSidebar"] { background-color: #0F141B !important; border-right: 1px solid #1E2833; }
+
+/* text */
+[data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li, [data-testid="stMarkdownContainer"] strong { color: #E6EAF0; }
+[data-testid="stMarkdownContainer"] a { color: #7DD3FC; }
+[data-testid="stMarkdownContainer"] code {
+  color: #FDA4AF !important; background: #1B2430 !important;
+  border-radius: 6px; padding: 1px 5px;
+}
+h1, h2, h3, h4, h5, h6 { color: #F1F5F9 !important; }
+[data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] * { color: #C7D2DE !important; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * { color: #8CA0B3 !important; }
+hr { border-color: #1E2833 !important; }
+
+/* sidebar */
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] label,
+[data-testid="stSidebar"] span, [data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: #E6EAF0; }
+[data-testid="stSidebar"] input, [data-testid="stSidebar"] textarea { color: #E6EAF0 !important; }
+[data-testid="stSidebarCollapseButton"] button, [data-testid="stSidebarCollapseButton"] svg { color: #C7D2DE !important; }
+
+/* inputs, selects, number fields */
+[data-testid="stSelectbox"] [role="group"],
+[data-testid="stTextInput"] [role="group"],
+[data-testid="stNumberInput"] [role="group"],
+[data-testid="stDateInput"] [role="group"],
+[data-testid="stTimeInput"] [role="group"],
+[data-testid="stMultiSelect"] [role="group"],
+[data-testid="stTextInputRootElement"],
+[data-testid="stNumberInputContainer"],
+[data-testid="stDateInputRootElement"],
+[data-testid="stTimeInputRootElement"],
+[data-testid="stTextAreaRootElement"] {
+  background-color: #121923 !important; border-color: #2A3544 !important;
+}
+input, textarea, [role="combobox"] { color: #E6EAF0 !important; caret-color: #FF8A65; }
+[data-testid="stTextInputRootElement"] input,
+[data-testid="stNumberInputContainer"] input,
+[data-testid="stDateInputRootElement"] input,
+[data-testid="stTextAreaRootElement"] textarea { color: #E6EAF0 !important; }
+[data-testid="stTextInputRootElement"] button,
+[data-testid="stNumberInputContainer"] button { color: #C7D2DE !important; }
+[data-testid="stTextInputRootElement"] svg,
+[data-testid="stNumberInputContainer"] svg { fill: #C7D2DE; }
+input::placeholder, textarea::placeholder { color: #64748B !important; }
+[data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { color: #C7D2DE !important; }
+[role="listbox"] { background-color: #121923 !important; border: 1px solid #2A3544 !important; }
+[role="option"] { color: #E6EAF0 !important; }
+[role="option"]:hover, [role="option"][data-focused="true"] { background-color: #1E2833 !important; }
+[role="option"][data-selected="true"] { background-color: #243244 !important; }
+
+/* tabs */
+[data-testid="stTabs"] [role="tablist"] { border-bottom: 1px solid #1E2833; }
+[data-testid="stTab"], [data-testid="stTab"] * { color: #9AA7B8 !important; }
+[data-testid="stTab"][data-selected="true"],
+[data-testid="stTab"][data-selected="true"] * { color: #FF8A65 !important; }
+
+/* alerts, expanders, dataframes */
+[data-testid="stAlertContainer"] {
+  background-color: #121923 !important; color: #E6EAF0 !important;
+  border: 1px solid #2A3544; border-radius: 10px;
+}
+[data-testid="stAlertContainer"] * { color: #E6EAF0 !important; }
+[data-testid="stExpander"] details {
+  background: #121923 !important; border-color: #2A3544 !important; border-radius: 12px;
+}
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: #E6EAF0 !important; }
+[data-testid="stDataFrame"] { border: 1px solid #1E2833; border-radius: 10px; overflow: hidden; }
+
+/* secondary / link / download buttons */
+[data-testid="stBaseButton-secondary"],
+[data-testid="stBaseLinkButton-secondary"],
+[data-testid="stBaseLinkButton-primary"] {
+  background-color: #121923 !important;
+  color: #E6EAF0 !important;
+  border: 1px solid #2A3544 !important;
+  border-radius: 12px !important;
+}
+[data-testid="stBaseButton-secondary"] *,
+[data-testid="stBaseLinkButton-secondary"] *,
+[data-testid="stBaseLinkButton-primary"] * { color: #E6EAF0 !important; }
+[data-testid="stBaseButton-secondary"]:hover,
+[data-testid="stBaseLinkButton-secondary"]:hover,
+[data-testid="stBaseLinkButton-primary"]:hover { border-color: #FF8A65 !important; }
+[data-testid="stRadio"] label,
+[data-testid="stRadio"] label *,
+[data-testid="stRadio"] [data-testid="stMarkdownContainer"],
+[data-testid="stRadio"] [data-testid="stMarkdownContainer"] * { color: #E6EAF0 !important; }
+[data-testid="stCheckbox"] label,
+[data-testid="stCheckbox"] label *,
+[data-testid="stCheckbox"] [data-testid="stWidgetLabel"],
+[data-testid="stCheckbox"] [data-testid="stWidgetLabel"] * { color: #E6EAF0 !important; }
+
+/* custom cards */
+.mcard { background: #121923; border: 1px solid #1E2833; box-shadow: none; }
+.mcard .val { color: #F1F5F9; }
+.mcard .lab { color: #8CA0B3; }
+.stop, .day { background: #121923; border: 1px solid #1E2833; box-shadow: none; }
+.day { border-left: 5px solid #FF5A5F; }
+.nm, .daybody b { color: #F1F5F9; }
+.meta, .sub { color: #8CA0B3; }
+.km { background: #1B2430; color: #67E8F9; }
+.daychip { background: #243244; }
+
+/* toggle switch */
+[data-testid="stCheckbox"] label > div:first-of-type { background: #2A3544 !important; }
+[data-testid="stCheckbox"] label:has(input:checked) > div:first-of-type { background: #FF5A5F !important; }
+[data-testid="stCheckbox"] label > div:first-of-type > div { background: #F8FAFC !important; }
+</style>
+"""
+if st.session_state.get("dark_mode"):
+    st.markdown(DARK_CSS, unsafe_allow_html=True)
 
 HERO = """
 <div class="hero">
@@ -258,6 +406,8 @@ st.markdown(HERO, unsafe_allow_html=True)
 
 with st.sidebar:
     st.header("🧳 Trip settings")
+    dark_mode = st.toggle("🌙 Black background", value=False, key="dark_mode",
+                          help="Switch the app to a black background")
     dataset_label = st.selectbox("Where to?", list(DATASETS.keys()), index=1)
     key = DATASETS[dataset_label]
 
