@@ -1,0 +1,27 @@
+# Version control / tooling
+.git
+.gitignore
+.github
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Secrets
+.streamlit/secrets.toml
+
+# Generated / local data (the app works from data/sample without these)
+data/raw
+data/cache
+data/processed
+data/wayfarer.db
+exports
+*.log
+
+# Tests and local tooling
+tests
+pwtest

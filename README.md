@@ -209,6 +209,19 @@ python src\data_loader.py
 
 If that prints a nice table of Indian destinations — you're ready. 🎉
 
+### 🐳 Run with Docker (no Python setup)
+
+```bash
+docker build -t wayfarer .
+docker run --rm -p 8501:8501 wayfarer
+```
+
+Open **http://localhost:8501**. The image runs as a non-root user, ships the sample
+datasets, and includes a healthcheck on Streamlit's `/_stcore/health` endpoint
+(`docker ps` shows `healthy` once the app is up). Generated data (SQLite accounts,
+exports) is written inside the container; mount `/app/` volumes if you need it to
+survive `docker rm`.
+
 ---
 
 ## 📊 Datasets (Week 1 goal)
