@@ -267,3 +267,5 @@ FastAPI backend + React/mobile frontend, collaborative-filtering recommender
 ---
 
 *Last updated: 2026-10-26 · Wayfarer v1.0 — Phases 1–4 built & tested*
+
+<!-- LiveGrid pull-request test -->
